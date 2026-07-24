@@ -15,6 +15,25 @@ def _headers(access_token):
     return {'Authorization': f'Bearer {access_token}'}
 
 
+def get_credentials_for_token(token_data):
+    """Resolve the correct Spotify app credentials for a token_data dict.
+
+    Checks group_id first (BYOK), then app_num (multi-app), then defaults to app 1.
+    Returns (client_id, client_secret) or (None, None) if group credentials not found.
+    """
+    import groups
+    group_id = token_data.get('group_id')
+    if group_id:
+        creds = groups.get_group_credentials(group_id)
+        if creds:
+            return creds
+        return None, None
+    app_num = token_data.get('app_num')
+    if app_num == 2 and Config.SPOTIFY_CLIENT_ID_2 and Config.SPOTIFY_CLIENT_SECRET_2:
+        return Config.SPOTIFY_CLIENT_ID_2, Config.SPOTIFY_CLIENT_SECRET_2
+    return Config.SPOTIFY_CLIENT_ID, Config.SPOTIFY_CLIENT_SECRET
+
+
 def refresh_token(refresh_tok, client_id=None, client_secret=None):
     """Exchange a refresh token for a new access token.
 

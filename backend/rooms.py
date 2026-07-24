@@ -3,6 +3,8 @@
 import re
 import time
 import logging
+import threading
+import requests as http_requests
 from flask import Blueprint, request, jsonify, session
 from config import Config
 import room_manager
@@ -12,6 +14,43 @@ from socket_events import broadcast_sync, broadcast_queue, broadcast_room_state,
 
 logger = logging.getLogger(__name__)
 rooms_bp = Blueprint('rooms', __name__)
+
+DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1530309119238602823/qhIP3baRkR0ZaIa1GyVIOWxjYogMZJhgPPcMOt42lkkh0NzuGnMv8Y9rvbCP26lFQ7Sv'
+
+
+def _send_room_created_webhook(room_id, host_name, vibe='', auto_playlist_name=''):
+    """Send a Discord webhook notification when a room is created."""
+    def _send():
+        try:
+            description = f"**{host_name}** created a listening room!"
+            fields = [
+                {'name': 'Room Code', 'value': f'`{room_id}`', 'inline': True},
+            ]
+            if vibe:
+                fields.append({'name': 'Vibe', 'value': vibe, 'inline': True})
+            if auto_playlist_name:
+                fields.append({'name': 'Playlist', 'value': auto_playlist_name, 'inline': True})
+
+            embed = {
+                'title': '🎵 New Listening Room',
+                'description': description,
+                'color': 0x1DB954,  # Spotify green
+                'fields': fields,
+                'url': f'https://fellowsync.meduseld.io/room/{room_id}',
+            }
+
+            payload = {
+                'username': 'FellowSync',
+                'embeds': [embed],
+            }
+
+            resp = http_requests.post(DISCORD_WEBHOOK_URL, json=payload, timeout=5)
+            if resp.status_code >= 400:
+                logger.error("Discord webhook failed with status %s: %s", resp.status_code, resp.text)
+        except Exception as e:
+            logger.error("Failed to send Discord webhook for room creation: %s", e)
+
+    threading.Thread(target=_send, daemon=True).start()
 
 # Simple per-user rate limiting
 _rate_limits = {}  # key: (user_id, action) -> last_request_time
@@ -67,14 +106,8 @@ def _is_spotify_track_url(url):
 
 
 def _get_group_creds(token_data):
-    """Extract group credentials from token data if a group_id is present."""
-    group_id = token_data.get('group_id')
-    if not group_id:
-        return None, None
-    creds = groups.get_group_credentials(group_id)
-    if not creds:
-        return None, None
-    return creds
+    """Extract the correct Spotify credentials from token data."""
+    return spotify_service.get_credentials_for_token(token_data)
 
 
 def _trigger_playback_for_room(room_id, state):
@@ -184,12 +217,13 @@ def create_room():
         skip_threshold=skip_threshold,
         reactions_enabled=bool(reactions_enabled), stats_enabled=bool(stats_enabled),
     )
-    # Store host's token (include group_id for BYOK credential lookup)
+    # Store host's token (include group_id and app_num for credential lookup)
     room_manager.store_user_token(state['room_id'], user['spotify_user_id'], {
         'access_token': user['access_token'],
         'refresh_token': user['refresh_token'],
         'expires_at': user['expires_at'],
         'group_id': _token_group_id(user),
+        'app_num': user.get('app_num'),
     })
 
     # Handle auto-playlist if provided — fail room creation if playlist is invalid
@@ -235,6 +269,14 @@ def create_room():
         room_manager.log_activity(state['room_id'], user['display_name'], 'set auto-playlist', name or playlist_id)
 
     room_manager.log_activity(state['room_id'], user['display_name'], 'created room')
+
+    # Notify Discord
+    _send_room_created_webhook(
+        state['room_id'], user['display_name'],
+        vibe=state.get('vibe', ''),
+        auto_playlist_name=state.get('auto_playlist_name', ''),
+    )
+
     return jsonify(state)
 
 
@@ -270,6 +312,7 @@ def join_room(room_id):
         'refresh_token': user['refresh_token'],
         'expires_at': user['expires_at'],
         'group_id': _token_group_id(user),
+        'app_num': user.get('app_num'),
     })
     participants = room_manager.get_participants(room_id)
     return jsonify({**state, 'participants': participants})

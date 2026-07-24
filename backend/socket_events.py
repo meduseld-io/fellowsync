@@ -103,6 +103,7 @@ def init_socketio(sio):
             'refresh_token': user['refresh_token'],
             'expires_at': user['expires_at'],
             'group_id': _tok_gid,
+            'app_num': user.get('app_num'),
         })
 
         # Only log "joined" if they weren't already a participant
@@ -113,6 +114,7 @@ def init_socketio(sio):
             'refresh_token': user['refresh_token'],
             'expires_at': user['expires_at'],
             'group_id': _tok_gid,
+            'app_num': user.get('app_num'),
         })
 
         # Snapshot current position so clients get an accurate progress bar
@@ -130,12 +132,7 @@ def init_socketio(sio):
             user_id = user['spotify_user_id']
             token_data = room_manager.get_user_token(room_id, user_id)
             if token_data:
-                _cid, _csecret = None, None
-                _gid = token_data.get('group_id')
-                if _gid:
-                    _creds = groups.get_group_credentials(_gid)
-                    if _creds:
-                        _cid, _csecret = _creds
+                _cid, _csecret = spotify_service.get_credentials_for_token(token_data)
                 refreshed = spotify_service.get_valid_token(token_data, client_id=_cid, client_secret=_csecret)
                 if refreshed:
                     if refreshed is not token_data:

@@ -23,20 +23,46 @@ def _get_credentials(group_id=None):
     return Config.SPOTIFY_CLIENT_ID, Config.SPOTIFY_CLIENT_SECRET
 
 
+def _get_credentials_for_app(app_num):
+    """Get credentials for a specific default app number (1 or 2)."""
+    if app_num == 2 and Config.SPOTIFY_CLIENT_ID_2 and Config.SPOTIFY_CLIENT_SECRET_2:
+        return Config.SPOTIFY_CLIENT_ID_2, Config.SPOTIFY_CLIENT_SECRET_2
+    return Config.SPOTIFY_CLIENT_ID, Config.SPOTIFY_CLIENT_SECRET
+
+
+def _is_default_app_login(group_id, app_num):
+    """Return True if the user logged in via one of the default apps (not a BYOK group)."""
+    return not group_id and app_num in (1, 2)
+
+
 @auth_bp.route('/api/auth/login')
 def login():
     """Redirect user to Spotify authorization page.
 
     Optional query param: ?group_id=xxx to use that group's Spotify app.
+    Optional query param: ?app=2 to use the second default Spotify app.
     """
     group_id = request.args.get('group_id', '').strip()
-    client_id, _ = _get_credentials(group_id or None)
+    app_num = 1
+    try:
+        app_num = int(request.args.get('app', '1'))
+        if app_num not in (1, 2):
+            app_num = 1
+    except (TypeError, ValueError):
+        app_num = 1
 
-    # Store group_id in session so callback knows which credentials to use
+    if group_id:
+        client_id, _ = _get_credentials(group_id)
+    else:
+        client_id, _ = _get_credentials_for_app(app_num)
+
+    # Store group_id and app_num in session so callback knows which credentials to use
     if group_id:
         session['pending_group_id'] = group_id
+        session.pop('pending_app_num', None)
     else:
         session.pop('pending_group_id', None)
+        session['pending_app_num'] = app_num
 
     params = {
         'client_id': client_id,
@@ -57,7 +83,12 @@ def callback():
         return jsonify({'error': 'Missing authorization code'}), 400
 
     group_id = session.get('pending_group_id')
-    client_id, client_secret = _get_credentials(group_id)
+    app_num = session.get('pending_app_num', 1)
+
+    if group_id:
+        client_id, client_secret = _get_credentials(group_id)
+    else:
+        client_id, client_secret = _get_credentials_for_app(app_num)
 
     try:
         resp = requests.post(Config.SPOTIFY_TOKEN_URL, data={
@@ -99,22 +130,20 @@ def callback():
         'refresh_token': refresh_token,
         'expires_at': time.time() + token_data.get('expires_in', 3600),
         'group_id': group_id or None,
+        'app_num': app_num if not group_id else None,
     }
 
     if not refresh_token:
         logger.warning("No refresh_token returned for user %s — token refresh will fail", profile['id'])
 
     # Enforce BYOK: non-admin users must authenticate through a group
-    if Config.REQUIRE_BYOK and not group_id:
+    # Users who log in via "I already have access" (app 1 or 2) bypass this check
+    if Config.REQUIRE_BYOK and not group_id and app_num not in (1, 2):
         is_admin = profile['id'] in Config.ADMIN_USER_IDS
         if not is_admin:
             # Check if user already belongs to a group from a previous session
             existing_group = groups.get_user_group_id(profile['id'])
             if existing_group:
-                # User belongs to a group but authenticated with default credentials.
-                # The token was issued by the default app, so refresh must use default
-                # credentials. Store group_id on the session for UI but mark that the
-                # token uses default credentials so room token storage can handle it.
                 group_id = existing_group
                 user_data['group_id'] = group_id
                 user_data['_default_app_token'] = True
@@ -172,7 +201,10 @@ def logout():
 @auth_bp.route('/api/auth/config')
 def auth_config():
     """Return public auth configuration for the frontend."""
-    return jsonify({'require_byok': Config.REQUIRE_BYOK})
+    apps = [{'app': 1, 'label': 'Group 1'}]
+    if Config.SPOTIFY_CLIENT_ID_2 and Config.SPOTIFY_CLIENT_SECRET_2:
+        apps.append({'app': 2, 'label': Config.SPOTIFY_APP_2_LABEL})
+    return jsonify({'require_byok': Config.REQUIRE_BYOK, 'apps': apps})
 
 
 @auth_bp.route('/api/auth/avatar')

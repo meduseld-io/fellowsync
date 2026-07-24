@@ -17,7 +17,13 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  getLoginUrl: (groupId) => request(`/api/auth/login${groupId ? `?group_id=${groupId}` : ''}`),
+  getLoginUrl: (groupId, appNum) => {
+    const params = [];
+    if (groupId) params.push(`group_id=${groupId}`);
+    else if (appNum) params.push(`app=${appNum}`);
+    const qs = params.length ? `?${params.join('&')}` : '';
+    return request(`/api/auth/login${qs}`);
+  },
   exchangeCode: (code) => request('/api/auth/callback', { method: 'POST', body: JSON.stringify({ code }) }),
   getMe: () => request('/api/auth/me'),
   logout: () => request('/api/auth/logout', { method: 'POST' }),

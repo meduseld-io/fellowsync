@@ -8,6 +8,7 @@ import './LoginPage.css';
 export default function LoginPage() {
   const { login } = useAuth();
   const [requireByok, setRequireByok] = useState(null);
+  const [apps, setApps] = useState([]);
   const [view, setView] = useState('main'); // main, create, join
   const [error, setError] = useState('');
   const [showContact, setShowContact] = useState(false);
@@ -28,10 +29,14 @@ export default function LoginPage() {
 
   useEffect(() => {
     api.getAuthConfig()
-      .then((data) => setRequireByok(data.require_byok))
+      .then((data) => {
+        setRequireByok(data.require_byok);
+        setApps(data.apps || []);
+      })
       .catch((e) => {
         console.error('Failed to load auth config:', e);
         setRequireByok(false);
+        setApps([]);
       });
   }, []);
 
@@ -105,9 +110,19 @@ export default function LoginPage() {
                     Join a Sync
                   </button>
                 </div>
-                <button className="btn-direct-login" onClick={() => login()}>
-                  I already have access
-                </button>
+                {apps.length > 1 ? (
+                  <div className="direct-login-buttons">
+                    {apps.map((app) => (
+                      <button key={app.app} className="btn-direct-login" onClick={() => login(null, app.app)}>
+                        {app.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <button className="btn-direct-login" onClick={() => login(null, 1)}>
+                    I already have access
+                  </button>
+                )}
               </div>
             ) : (
               <button className="btn-spotify" onClick={() => login()}>

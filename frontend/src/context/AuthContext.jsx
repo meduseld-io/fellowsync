@@ -29,9 +29,9 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = async (groupId) => {
+  const login = async (groupId, appNum) => {
     try {
-      const { url } = await api.getLoginUrl(groupId);
+      const { url } = await api.getLoginUrl(groupId, appNum);
       window.location.href = url;
     } catch (e) {
       console.error('Failed to get login URL:', e);
