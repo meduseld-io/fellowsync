@@ -268,8 +268,8 @@
   position: absolute;
   bottom: 4px;
   right: 8px;
-  font-size: 0.7rem;
-  color: var(--fella-color);
+  font-size: 0.8rem;
+  color: var(--text-muted);
   white-space: nowrap;
   max-width: 60%;
   overflow: hidden;
@@ -449,8 +449,8 @@
 }
 
 .last-played-by {
-  font-size: 0.72rem;
-  color: var(--fella-color);
+  font-size: 0.78rem;
+  color: var(--text-muted);
   margin-top: 2px;
 }
 
