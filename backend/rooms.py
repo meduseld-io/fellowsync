@@ -237,12 +237,7 @@ def create_room():
             msg = 'That\'s a track link, not a playlist. Paste a Spotify playlist URL.' if _is_spotify_track_url(auto_playlist_url) else 'Invalid playlist URL. Use a Spotify playlist link or URI.'
             return jsonify({'error': msg}), 400
 
-        _cid, _csecret = None, None
-        _gid = _token_group_id(user)
-        if _gid:
-            _creds = groups.get_group_credentials(_gid)
-            if _creds:
-                _cid, _csecret = _creds
+        _cid, _csecret = spotify_service.get_credentials_for_token(user)
         token_data = spotify_service.get_valid_token(user, client_id=_cid, client_secret=_csecret)
         if not token_data:
             room_manager.delete_room(state['room_id'])
@@ -707,12 +702,7 @@ def update_settings(room_id):
                 msg = 'That\'s a track link, not a playlist. Paste a Spotify playlist URL.' if _is_spotify_track_url(url) else 'Invalid playlist URL. Use a Spotify playlist link or URI.'
                 room_manager.save_room(room_id, state)
                 return jsonify({'error': msg}), 400
-            _cid, _csecret = None, None
-            _gid = _token_group_id(user)
-            if _gid:
-                _creds = groups.get_group_credentials(_gid)
-                if _creds:
-                    _cid, _csecret = _creds
+            _cid, _csecret = spotify_service.get_credentials_for_token(user)
             token_data = spotify_service.get_valid_token(user, client_id=_cid, client_secret=_csecret)
             if not token_data:
                 room_manager.save_room(room_id, state)
@@ -931,12 +921,7 @@ def search():
     if search_type not in ('track', 'artist', 'album', 'playlist'):
         search_type = 'track'
     user = _get_user()
-    cid, csecret = None, None
-    _gid = _token_group_id(user)
-    if _gid:
-        creds = groups.get_group_credentials(_gid)
-        if creds:
-            cid, csecret = creds
+    cid, csecret = spotify_service.get_credentials_for_token(user)
     token_data = spotify_service.get_valid_token(user, client_id=cid, client_secret=csecret)
     if not token_data:
         return jsonify({'error': 'Token expired'}), 401
@@ -963,12 +948,7 @@ def search():
 def get_playlist_tracks_list(playlist_id):
     """Get tracks from a Spotify playlist."""
     user = _get_user()
-    cid, csecret = None, None
-    _gid = _token_group_id(user)
-    if _gid:
-        creds = groups.get_group_credentials(_gid)
-        if creds:
-            cid, csecret = creds
+    cid, csecret = spotify_service.get_credentials_for_token(user)
     token_data = spotify_service.get_valid_token(user, client_id=cid, client_secret=csecret)
     if not token_data:
         return jsonify({'error': 'Token expired'}), 401
