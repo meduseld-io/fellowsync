@@ -22,7 +22,8 @@ def _send_room_created_webhook(room_id, host_name, vibe='', auto_playlist_name='
     """Send a Discord webhook notification when a room is created."""
     def _send():
         try:
-            description = f"**{host_name}** created a listening room!"
+            room_url = f'https://fellowsync.meduseld.io/room/{room_id}'
+            description = f"**{host_name}** created a listening room!\n[Join Room]({room_url})"
             fields = [
                 {'name': 'Room Code', 'value': f'`{room_id}`', 'inline': True},
             ]
@@ -36,7 +37,7 @@ def _send_room_created_webhook(room_id, host_name, vibe='', auto_playlist_name='
                 'description': description,
                 'color': 0x1DB954,  # Spotify green
                 'fields': fields,
-                'url': f'https://fellowsync.meduseld.io/room/{room_id}',
+                'url': room_url,
             }
 
             payload = {
