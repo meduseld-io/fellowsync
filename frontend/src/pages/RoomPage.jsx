@@ -6,7 +6,7 @@ import { getSocket } from '../services/socket';
 import HelpModal from '../components/HelpModal';
 import Footer from '../components/Footer';
 import ToastContainer, { showToast } from '../components/Toast';
-import { getAvatarForUser, getAvatarColor, setAvatarOverride, saveAvatarToBackend, getPickerColors } from '../utils/avatars';
+import { getAvatarForUser, getAvatarColor, setAvatarOverride, saveAvatarToBackend, getPickerColors, AVATAR_HEX } from '../utils/avatars';
 import { isAdmin } from '../utils/admin';
 import './RoomPage.css';
 
@@ -634,6 +634,22 @@ export default function RoomPage() {
   const currentTrack = room.current_track_info;
   const otherParticipants = Object.entries(participants).filter(([uid]) => uid !== user?.spotify_user_id);
 
+  // Get the hex color for a user's fella avatar
+  const getUserColor = (userId) => {
+    if (!userId) return 'var(--text-muted)';
+    const color = participantAvatars[userId];
+    if (color && AVATAR_HEX[color]) return AVATAR_HEX[color];
+    // Fallback: deterministic hash (same logic as avatars.js)
+    if (isAdmin(userId)) return AVATAR_HEX.dev || '#ff8c00';
+    let hash = 0;
+    for (let i = 0; i < userId.length; i++) {
+      hash = ((hash << 5) - hash) + userId.charCodeAt(i);
+      hash |= 0;
+    }
+    const colors = ['green', 'pink', 'yellow', 'purple', 'blue', 'bee', 'bunny', 'cloud', 'devil', 'moon', 'mush', 'pump', 'rasp', 'strawb', 'sun'];
+    return AVATAR_HEX[colors[Math.abs(hash) % colors.length]] || 'var(--text-muted)';
+  };
+
   // Compute upcoming playlist tracks (next 10 from auto-playlist after current index)
   const upcomingPlaylist = (() => {
     if (!room.auto_playlist?.length) return [];
@@ -896,8 +912,8 @@ export default function RoomPage() {
             </h3>
             <p>{currentTrack ? currentTrack.artist : 'Add tracks to the queue to get started'}</p>
             {currentTrack?.queued_by && (
-              <p style={{ fontSize: '0.8rem', color: 'var(--fella-color)', marginTop: '2px' }}>
-                Added by {currentTrack.queued_by}
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                Added by <span style={{ color: getUserColor(currentTrack.queued_by_id) }}>{currentTrack.queued_by}</span>
               </p>
             )}
             {isHost && (
@@ -1132,7 +1148,7 @@ export default function RoomPage() {
                     )}
                     {track.queued_by && !masked && (
                       <span className="queued-by">
-                        {track.play_next ? `Plays next · ${track.queued_by}` : `Added by ${track.queued_by}`}
+                        {track.play_next ? <>Plays next · <span style={{ color: getUserColor(track.queued_by_id) }}>{track.queued_by}</span></> : <>Added by <span style={{ color: getUserColor(track.queued_by_id) }}>{track.queued_by}</span></>}
                       </span>
                     )}
                   </li>
@@ -1198,7 +1214,7 @@ export default function RoomPage() {
                   <div className="track-name">{room.last_track_info.name}</div>
                   <div className="track-artist">{room.last_track_info.artist}</div>
                   {room.last_track_info.queued_by && (
-                    <div className="last-played-by">Added by {room.last_track_info.queued_by}</div>
+                    <div className="last-played-by">Added by <span style={{ color: getUserColor(room.last_track_info.queued_by_id) }}>{room.last_track_info.queued_by}</span></div>
                   )}
                 </div>
               </div>
