@@ -84,8 +84,6 @@ def join_group(group_id):
     display_name = user['display_name'] if user else 'Pending'
 
     result = groups.join_group(group_id, user_id, display_name)
-    if result == 'full':
-        return jsonify({'error': 'Sync is full (max 6 members)'}), 400
     if not result:
         return jsonify({'error': 'Sync not found'}), 404
     members = groups.get_group_members(group_id)

@@ -100,7 +100,7 @@ export default function LoginPage() {
               <div className="byok-section">
                 <p className="byok-hint">
                   Each Sync needs their own Spotify app.
-                  One person creates a Sync, up to 5 others join with the Sync ID.
+                  One person creates a Sync, others join with the Sync ID.
                 </p>
                 <div className="byok-buttons">
                   <button className="btn-spotify" onClick={() => { setView('create'); setError(''); }}>

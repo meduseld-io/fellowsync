@@ -125,7 +125,7 @@ export default function GroupPanel() {
       <div className="group-panel">
         <div className="group-info">
           <span className="group-name">👥 {group.name}</span>
-          <span className="group-count">{group.member_count}/6</span>
+          <span className="group-count">{group.member_count} members</span>
         </div>
         <div
           className="group-id-row clickable"
@@ -174,7 +174,7 @@ export default function GroupPanel() {
 
       {!showCreate && !showJoin && (
         <div className="group-options">
-          <p className="group-hint">Bring your own Spotify app for your friend group (6 users per app)</p>
+          <p className="group-hint">Bring your own Spotify app for your friend group</p>
           <div className="group-btn-row">
             <button className="btn-group" onClick={() => { setShowCreate(true); setError(''); }}>Create Sync</button>
             <button className="btn-group" onClick={() => { setShowJoin(true); setError(''); }}>Join Sync</button>
