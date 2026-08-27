@@ -36,6 +36,9 @@ Session(app)
 cors_origins = [Config.FRONTEND_URL]
 if Config.FRONTEND_URL != 'http://localhost:5173':
     cors_origins.append('http://localhost:5173')
+# Allow the standalone domain as well
+if 'https://fellowsync.io' not in cors_origins:
+    cors_origins.append('https://fellowsync.io')
 
 CORS(app, supports_credentials=True, origins=cors_origins)
 
