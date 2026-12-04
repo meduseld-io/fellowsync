@@ -15,11 +15,13 @@ from socket_events import broadcast_sync, broadcast_queue, broadcast_room_state,
 logger = logging.getLogger(__name__)
 rooms_bp = Blueprint('rooms', __name__)
 
-DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1530309119238602823/qhIP3baRkR0ZaIa1GyVIOWxjYogMZJhgPPcMOt42lkkh0NzuGnMv8Y9rvbCP26lFQ7Sv'
 
 
 def _send_room_created_webhook(room_id, host_name, vibe='', auto_playlist_name=''):
     """Send a Discord webhook notification when a room is created."""
+    if not Config.DISCORD_WEBHOOK_URL:
+        return
+
     def _send():
         try:
             room_url = f'https://fellowsync.io/room/{room_id}'
@@ -45,7 +47,7 @@ def _send_room_created_webhook(room_id, host_name, vibe='', auto_playlist_name='
                 'embeds': [embed],
             }
 
-            resp = http_requests.post(DISCORD_WEBHOOK_URL, json=payload, timeout=5)
+            resp = http_requests.post(Config.DISCORD_WEBHOOK_URL, json=payload, timeout=5)
             if resp.status_code >= 400:
                 logger.error("Discord webhook failed with status %s: %s", resp.status_code, resp.text)
         except Exception as e:
