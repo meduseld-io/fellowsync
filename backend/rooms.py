@@ -22,7 +22,7 @@ def _send_room_created_webhook(room_id, host_name, vibe='', auto_playlist_name='
     """Send a Discord webhook notification when a room is created."""
     def _send():
         try:
-            room_url = f'https://fellowsync.meduseld.io/room/{room_id}'
+            room_url = f'https://fellowsync.io/room/{room_id}'
             description = f"**{host_name}** created a listening room!\n[Join Room]({room_url})"
             fields = [
                 {'name': 'Room Code', 'value': f'`{room_id}`', 'inline': True},

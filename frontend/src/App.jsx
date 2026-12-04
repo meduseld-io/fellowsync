@@ -6,6 +6,7 @@ import CallbackPage from './pages/CallbackPage';
 import LobbyPage from './pages/LobbyPage';
 import RoomPage from './pages/RoomPage';
 import AdminPage from './pages/AdminPage';
+import HelpPage from './pages/HelpPage';
 import { getAvatarColor, setFavicon, AVATAR_HEX } from './utils/avatars';
 
 function ProtectedRoute({ children }) {
@@ -41,6 +42,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={user ? <Navigate to="/lobby" replace /> : <LoginPage />} />
+      <Route path="/help" element={<HelpPage />} />
       <Route path="/callback" element={<CallbackPage />} />
       <Route path="/lobby" element={<ProtectedRoute><LobbyPage /></ProtectedRoute>} />
       <Route path="/room/:roomId" element={<ProtectedRoute><RoomPage /></ProtectedRoute>} />

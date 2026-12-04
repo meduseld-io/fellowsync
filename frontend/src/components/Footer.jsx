@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import './Footer.css';
 
 export default function Footer() {
@@ -28,6 +29,8 @@ export default function Footer() {
       <p>
         &copy; {new Date().getFullYear()}{' '}
         <a href="https://github.com/meduseld-io" target="_blank" rel="noreferrer">meduseld.io</a>
+        {' · '}
+        <Link to="/help">Help &amp; FAQ</Link>
       </p>
       <p>
         <a href={releaseUrl} target="_blank" rel="noreferrer">{version}</a>
