@@ -5,11 +5,14 @@
   min-height: 100dvh;
   min-height: 100vh;
   padding: 2rem;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: calc(2rem + env(safe-area-inset-top, 0px));
 }
 
 .login-page > .login-card {
   margin-top: auto;
+}
+
+.login-page > .login-howto {
   margin-bottom: auto;
 }
 
@@ -220,4 +223,83 @@
   font-size: 0.88rem;
   color: var(--text-muted);
   margin-bottom: 1rem;
+}
+
+.login-card p.login-tagline {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-top: -0.5rem;
+}
+
+.login-links {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+a.btn-contact {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.login-howto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  max-width: 760px;
+  width: 100%;
+  margin-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.login-howto-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+}
+
+.login-howto-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fella-color) 18%, transparent);
+  color: var(--fella-color);
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.login-howto-step h2 {
+  font-size: 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.login-howto-step p {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.login-howto-note {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.login-howto-note a {
+  color: var(--fella-color);
+}
+
+.login-links {
+  margin-top: 1.25rem;
+}
+
+.login-links .btn-contact {
+  margin-top: 0;
 }

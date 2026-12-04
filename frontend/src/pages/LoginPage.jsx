@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import Footer from '../components/Footer';
@@ -25,7 +26,7 @@ export default function LoginPage() {
   const [joinId, setJoinId] = useState('');
   const [joining, setJoining] = useState(false);
 
-  useEffect(() => { document.title = 'FellowSync - Login'; }, []);
+  useEffect(() => { document.title = 'FellowSync - Listen to Spotify together'; }, []);
 
   useEffect(() => {
     api.getAuthConfig()
@@ -91,6 +92,10 @@ export default function LoginPage() {
         <img src="/logo.png" alt="FellowSync" style={{ maxWidth: 320, width: '80%', height: 'auto', marginBottom: '1rem' }} />
         <h1>Fellow<span style={{ color: 'var(--fella-color)' }}>Sync</span></h1>
         <p>One does not simply listen alone...</p>
+        <p className="login-tagline">
+          Shared listening rooms for Spotify. Everyone adds to one queue, and every listener hears
+          the same song at the same moment on their own Spotify.
+        </p>
 
         {error && <p className="login-error">{error}</p>}
 
@@ -99,8 +104,9 @@ export default function LoginPage() {
             {requireByok ? (
               <div className="byok-section">
                 <p className="byok-hint">
-                  Each Sync needs their own Spotify app.
-                  One person creates a Sync, others join with the Sync ID.
+                  Got a Sync ID from a friend? Choose <strong>Join a Sync</strong>.
+                  <br />
+                  Starting a new group? Choose <strong>Create a Sync</strong>.
                 </p>
                 <div className="byok-buttons">
                   <button className="btn-spotify" onClick={() => { setView('create'); setError(''); }}>
@@ -143,6 +149,7 @@ export default function LoginPage() {
               <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">
                 developer.spotify.com
               </a>
+              {' '}(<Link to="/help#spotify-app">step-by-step guide</Link>)
               <br />
               Set the redirect URI to:
               <br />
@@ -186,7 +193,10 @@ export default function LoginPage() {
         {view === 'join' && (
           <div className="byok-form">
             <h3>Join a Sync</h3>
-            <p className="byok-form-hint">Ask your sync leader for the sync ID.</p>
+            <p className="byok-form-hint">
+              Ask the person who created your Sync for its ID. They also need to add your
+              Spotify email to their Spotify app, or login won't work.
+            </p>
             <input
               type="text"
               placeholder="Sync ID"
@@ -200,7 +210,10 @@ export default function LoginPage() {
             <button className="btn-back" onClick={() => { setView('main'); setError(''); }}>Back</button>
           </div>
         )}
-        <button className="btn-contact" onClick={() => setShowContact(true)}>Contact</button>
+        <div className="login-links">
+          <Link to="/help" className="btn-contact">How it works &amp; FAQ</Link>
+          <button className="btn-contact" onClick={() => setShowContact(true)}>Contact</button>
+        </div>
         {showContact && (
           <div className="help-overlay" onClick={() => setShowContact(false)}>
             <div className="contact-modal" onClick={(e) => e.stopPropagation()}>
@@ -212,6 +225,27 @@ export default function LoginPage() {
           </div>
         )}
       </div>
+      <section className="login-howto" aria-label="How FellowSync works">
+        <div className="login-howto-step">
+          <span className="login-howto-num">1</span>
+          <h2>Create or join a Sync</h2>
+          <p>One friend sets up a free Spotify app for the group. Everyone else joins with its Sync ID.</p>
+        </div>
+        <div className="login-howto-step">
+          <span className="login-howto-num">2</span>
+          <h2>Open a room</h2>
+          <p>Start a room and share its 6-character code or link with your friends.</p>
+        </div>
+        <div className="login-howto-step">
+          <span className="login-howto-num">3</span>
+          <h2>Queue and listen</h2>
+          <p>Everyone adds songs, votes to skip, and hears the same track at the same time.</p>
+        </div>
+        <p className="login-howto-note">
+          Everyone needs <strong>Spotify Premium</strong> and the Spotify app open on a device.{' '}
+          <Link to="/help">Read the full guide</Link>
+        </p>
+      </section>
       <Footer />
       <InstallBanner />
     </div>

@@ -10,6 +10,8 @@ A self-hosted Spotify listening party app. Create a room, invite friends, and li
 
 Built with Flask, React, Redis, and the Spotify Web API.
 
+**Try it at [fellowsync.io](https://fellowsync.io)** - the [Help & FAQ page](https://fellowsync.io/help) walks new users through setup and troubleshooting.
+
 ## Getting Started
 
 FellowSync uses BYOS (Bring Your Own Sync) - each friend group registers a free Spotify app and uses those credentials to log in. One person creates a Sync, shares the Sync ID, and up to 5 others join. This is necessary because Spotify limits developer apps to 6 total users unless you apply for an extended quota, so each friend group needs their own app.

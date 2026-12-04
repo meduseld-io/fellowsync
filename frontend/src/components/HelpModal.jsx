@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import './HelpModal.css';
 
 export default function HelpModal() {
@@ -46,15 +47,18 @@ export default function HelpModal() {
             <h3>Host Controls</h3>
             <p>The host can drag to reorder the queue, shuffle it with the 🔀 button, remove any track, promote another listener to host, kick listeners from the room, and clear the entire queue. The host can also drag to reorder and shuffle the auto-playlist tracks. If the host leaves, they'll be asked to pick a new host first.</p>
 
-            <h3>BYOS Syncs</h3>
-            <p>Spotify limits each app to 6 users in dev mode. If your group is larger, or you want to self-manage your Spotify app credentials, use BYOS (Bring Your Own Sync). One person creates a Sync with their Spotify app's Client ID and Secret, then shares the Sync ID with friends. Members join the Sync and re-login to authenticate through the Sync's Spotify app instead of the default one.</p>
-            <p>Create a Spotify app at <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--fella-color)' }}>developer.spotify.com</a>. Set the redirect URI to match your FellowSync instance.</p>
+            <h3>Syncs</h3>
+            <p>Every group logs in through its own free Spotify app, called a Sync. The person who created the Sync shares its Sync ID with friends, and must add each friend's Spotify email under User Management in the Spotify dashboard. Spotify allows up to 5 users per app in Development Mode.</p>
+            <p>Create a Spotify app at <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--fella-color)' }}>developer.spotify.com</a>. The full setup steps are in the <Link to="/help#spotify-app" style={{ color: 'var(--fella-color)' }}>help guide</Link>.</p>
 
             <h3>Room Code</h3>
             <p>Click the room code in the top-right corner to copy it to your clipboard.</p>
 
             <h3>Display Name</h3>
             <p>Click your name in the lobby or the listeners panel to change your display name. Your custom name is saved and used across all rooms.</p>
+
+            <h3>More help</h3>
+            <p>See the <Link to="/help" style={{ color: 'var(--fella-color)' }}>Help &amp; FAQ page</Link> for troubleshooting tips.</p>
 
             <h3>Contact</h3>
             <p>Questions, issues, or feedback? Reach out at <a href="mailto:admin@meduseld.io" style={{ color: 'var(--fella-color)' }}>admin@meduseld.io</a></p>

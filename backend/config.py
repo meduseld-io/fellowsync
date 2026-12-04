@@ -20,4 +20,5 @@ class Config:
     SPOTIFY_SCOPES = 'user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative'
     ADMIN_USER_IDS = [x.strip() for x in os.getenv('ADMIN_USER_IDS', '').split(',') if x.strip()]
     ENCRYPTION_KEY = os.getenv('ENCRYPTION_KEY', '')
+    DISCORD_WEBHOOK_URL = os.getenv('DISCORD_WEBHOOK_URL', '')
     REQUIRE_BYOK = os.getenv('REQUIRE_BYOK', 'true').lower() in ('true', '1', 'yes')
